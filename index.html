@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 Anotações</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', Arial, sans-serif;
+        }
+
+        body {
+            background: #FFF8E7;
+            color: #222;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark {
+            background: #121212;
+            color: #FFF;
+        }
+
+        header {
+            background: #7B1FA2;
+            color: #FFF;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+        }
+
+        header h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .container {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            margin: 4px;
+            cursor: pointer;
+            background: #7B1FA2;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(123, 31, 162, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            background: #f3e5f5;
+            padding: 8px;
+            border-radius: 20px;
+            margin: 8px 0;
+        }
+
+        body.dark .toolbar {
+            background: #2a2a2a;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            font-size: 0.95rem;
+            background: white;
+            transition: border 0.2s;
+        }
+
+        body.dark input,
+        body.dark textarea,
+        body.dark select {
+            background: #1E1E1E;
+            color: #FFF;
+            border-color: #444;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #7B1FA2;
+            box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.15);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Editor de texto rico */
+        #textEditor {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            min-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            margin: 8px 0;
+            font-size: 1rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        body.dark #textEditor {
+            background: #1E1E1E;
+            color: #FFF;
+            border-color: #444;
+        }
+
+        #textEditor:focus {
+            border-color: #7B1FA2;
+            box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.15);
+            outline: none;
+        }
+
+        .note {
+            background: white;
+            padding: 16px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+            border-left: 4px solid #7B1FA2;
+            cursor: pointer;
+        }
+
+        body.dark .note {
+            background: #1E1E1E;
+            border-left-color: #BB86FC;
+        }
+
+        .note:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        img.preview {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .note-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .note-header h3 {
+            flex: 1;
+            margin: 0;
+        }
+
+        .checkbox-custom {
+            width: 20px;
+            height: 20px;
+            accent-color: #7B1FA2;
+            cursor: pointer;
+        }
+
+        #savedNotes .back-btn {
+            background: #555;
+            margin-bottom: 10px;
+        }
+
+        select {
+            background: white;
+            cursor: pointer;
+        }
+
+        body.dark select {
+            background: #2a2a2a;
+        }
+
+        /* Responsividade */
+        @media (max-width: 600px) {
+            .toolbar button {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+            button {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>📝 Anotações</h2>
+        <button onclick="toggleTheme()" title="Alternar tema">🌙/☀️</button>
+    </header>
+
+    <div class="container">
+        <!-- Painel principal do editor -->
+        <div id="editorPanel">
+            <div class="action-buttons">
+                <button onclick="newNote()">➕ Nova</button>
+                <button onclick="showSavedNotes()">📂 Salvas</button>
+                <button onclick="deleteSelectedNotes()">🗑️ Excluir</button>
+                <button onclick="shareSelectedNotes()">📤 Compartilhar</button>
+                <button onclick="downloadPDF()">📄 PDF</button>
+            </div>
+
+            <input type="text" id="title" placeholder="Título da mensagem" maxlength="100">
+
+            <div class="toolbar">
+                <button onclick="formatText('bold')" title="Negrito"><b>N</b></button>
+                <button onclick="formatText('italic')" title="Itálico"><i>I</i></button>
+                <button onclick="formatText('underline')" title="Sublinhado"><u>S</u></button>
+                <button onclick="formatText('justifyLeft')" title="Alinhar esquerda">⬅️</button>
+                <button onclick="formatText('justifyCenter')" title="Centralizar">⬜</button>
+                <button onclick="formatText('justifyRight')" title="Alinhar direita">➡️</button>
+                <button onclick="formatText('justifyFull')" title="Justificar">☰</button>
+                <button onclick="formatText('insertUnorderedList')" title="Lista não ordenada">• Lista</button>
+                <button onclick="formatText('insertOrderedList')" title="Lista ordenada">1. Lista</button>
+                <button onclick="undoText()" title="Desfazer">↩️</button>
+                <button onclick="redoText()" title="Refazer">↪️</button>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <select onchange="changeFont(this.value)" style="flex:1; min-width:120px;">
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Helvetica">Helvetica</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Courier New">Monospace</option>
+                </select>
+                <select onchange="changeFontSize(this.value)" style="flex:1; min-width:100px;">
+                    <option value="12">12</option>
+                    <option value="14">14</option>
+                    <option value="16">16</option>
+                    <option value="20">20</option>
+                    <option value="24">24</option>
+                </select>
+                <input type="color" onchange="changeColor(this.value)" title="Cor do texto" style="width:50px; height:40px; padding:4px; border-radius:12px;">
+            </div>
+
+            <input type="password" id="password" maxlength="8" placeholder="Senha opcional (até 8 caracteres)">
+
+            <input type="file" id="imageInput" accept="image/*" style="padding:10px;">
+
+            <!-- Pré‑visualização da imagem atual ao editar -->
+            <div id="currentImagePreview" class="hidden" style="margin: 8px 0; text-align: center;">
+                <img id="existingImage" src="" alt="Imagem existente" style="max-width:100%; max-height:200px; border-radius:12px; margin-bottom:5px;">
+                <small style="opacity:0.7;">Imagem atual (será mantida se nenhuma nova for carregada)</small>
+            </div>
+
+            <div id="textEditor" contenteditable="true" placeholder="Escreva sua mensagem aqui..."></div>
+
+            <button id="saveButton" onclick="saveNote()" style="width:100%; font-size:1rem; padding:14px;">💾 Salvar Mensagem</button>
+        </div>
+
+        <!-- Painel de notas salvas -->
+        <div id="savedPanel" class="hidden">
+            <button onclick="backToEditor()" class="back-btn">⬅️ Voltar ao Editor</button>
+
+            <!-- Botões de ação dentro do painel de salvos -->
+            <div class="action-buttons">
+                <button onclick="deleteSelectedNotes()">🗑️ Excluir Selecionadas</button>
+                <button onclick="shareSelectedNotes()">📤 Compartilhar Selecionadas</button>
+            </div>
+
+            <div id="savedNotes"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+
+    <script>
+        (function() {
+            // ---------- ESTADO ----------
+            let notes = JSON.parse(localStorage.getItem('notes')) || [];
+            let selectedNoteIds = [];
+            let editingNoteId = null;         // id da nota que está sendo editada
+            let existingImageData = null;     // dados da imagem existente ao editar
+
+            // ---------- TEMAS ----------
+            window.toggleTheme = function() {
+                document.body.classList.toggle('dark');
+                localStorage.setItem('darkTheme', document.body.classList.contains('dark'));
+            };
+
+            if (localStorage.getItem('darkTheme') === 'true') {
+                document.body.classList.add('dark');
+            }
+
+            // ---------- FORMATAÇÃO DE TEXTO ----------
+            window.formatText = function(command) {
+                document.execCommand(command, false, null);
+                document.getElementById('textEditor').focus();
+            };
+
+            window.changeColor = function(color) {
+                document.execCommand('foreColor', false, color);
+                document.getElementById('textEditor').focus();
+            };
+
+            window.changeFont = function(font) {
+                document.execCommand('fontName', false, font);
+                document.getElementById('textEditor').focus();
+            };
+
+            // Corrigido: aplica tamanho de fonte em pixels de forma confiável
+            window.changeFontSize = function(value) {
+                const px = parseInt(value, 10);
+                if (isNaN(px)) return;
+                applyFontSize(px);
+            };
+
+            function applyFontSize(px) {
+                const editor = document.getElementById('textEditor');
+                editor.focus();
+                const selection = window.getSelection();
+                if (!selection.rangeCount) return;
+                const range = selection.getRangeAt(0);
+                if (range.collapsed) return; // nada selecionado
+
+                const span = document.createElement('span');
+                span.style.fontSize = px + 'px';
+
+                try {
+                    // Tenta envolver a seleção diretamente
+                    range.surroundContents(span);
+                } catch (e) {
+                    // Fallback: extrai o conteúdo, insere no span e reinsere
+                    const fragment = range.extractContents();
+                    span.appendChild(fragment);
+                    range.insertNode(span);
+                }
+
+                // Limpa a seleção e mantém o foco no editor
+                selection.removeAllRanges();
+                editor.focus();
+            }
+
+            window.undoText = function() {
+                document.execCommand('undo');
+                document.getElementById('textEditor').focus();
+            };
+
+            window.redoText = function() {
+                document.execCommand('redo');
+                document.getElementById('textEditor').focus();
+            };
+
+            // ---------- GERENCIAMENTO DE NOTAS ----------
+            function resetForm() {
+                document.getElementById('title').value = '';
+                document.getElementById('textEditor').innerHTML = '';
+                document.getElementById('password').value = '';
+                document.getElementById('imageInput').value = '';
+                editingNoteId = null;
+                existingImageData = null;
+                document.getElementById('currentImagePreview').classList.add('hidden');
+                document.getElementById('existingImage').src = '';
+                document.getElementById('saveButton').textContent = '💾 Salvar Mensagem';
+                selectedNoteIds = [];
+                document.querySelectorAll('#savedNotes input[type="checkbox"]').forEach(cb => cb.checked = false);
+            }
+
+            window.newNote = function() {
+                resetForm();
+                showEditorPanel();
+                document.getElementById('title').focus();
+            };
+
+            window.saveNote = function() {
+                const title = document.getElementById('title').value.trim();
+                const content = document.getElementById('textEditor').innerHTML;
+                const password = document.getElementById('password').value;
+                const imageFile = document.getElementById('imageInput').files[0];
+
+                if (!title) {
+                    alert('Por favor, insira um título.');
+                    return;
+                }
+
+                // Se estiver editando, pede confirmação
+                if (editingNoteId !== null) {
+                    if (!confirm('Deseja salvar as alterações nesta nota?')) {
+                        return;
+                    }
+                }
+
+                const noteData = {
+                    id: editingNoteId || Date.now(),
+                    title,
+                    content,
+                    password,
+                    image: existingImageData || null, // manter imagem existente
+                    createdAt: editingNoteId 
+                        ? (notes.find(n => n.id === editingNoteId)?.createdAt || new Date().toISOString())
+                        : new Date().toISOString()
+                };
+
+                const processAndSave = (image) => {
+                    noteData.image = image;
+
+                    if (editingNoteId) {
+                        // Atualiza a nota existente
+                        const index = notes.findIndex(n => n.id === editingNoteId);
+                        if (index !== -1) {
+                            notes[index] = noteData;
+                        }
+                    } else {
+                        // Nova nota no início
+                        notes.unshift(noteData);
+                    }
+
+                    localStorage.setItem('notes', JSON.stringify(notes));
+                    alert('✅ Mensagem salva com sucesso!');
+                    resetForm();
+                    // Se o painel de salvos estiver aberto, atualiza a lista
+                    if (!document.getElementById('savedPanel').classList.contains('hidden')) {
+                        renderSavedNotes();
+                    } else {
+                        showEditorPanel();
+                    }
+                };
+
+                // Se uma nova imagem foi selecionada, converte para base64
+                if (imageFile) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        processAndSave(e.target.result);
+                    };
+                    reader.readAsDataURL(imageFile);
+                } else {
+                    // Mantém a imagem existente (ou null)
+                    processAndSave(noteData.image);
+                }
+            };
+
+            // ---------- VISUALIZAÇÃO DAS NOTAS SALVAS ----------
+            window.showSavedNotes = function() {
+                document.getElementById('editorPanel').classList.add('hidden');
+                document.getElementById('savedPanel').classList.remove('hidden');
+                selectedNoteIds = [];
+                renderSavedNotes();
+            };
+
+            window.backToEditor = function() {
+                document.getElementById('savedPanel').classList.add('hidden');
+                document.getElementById('editorPanel').classList.remove('hidden');
+                // Ao voltar, cancela a edição? Mantemos o estado atual do editor.
+                // Se o usuário estava editando, a edição continua.
+            };
+
+            function showEditorPanel() {
+                document.getElementById('savedPanel').classList.add('hidden');
+                document.getElementById('editorPanel').classList.remove('hidden');
+            }
+
+            function renderSavedNotes() {
+                const container = document.getElementById('savedNotes');
+                if (notes.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; margin-top:30px; opacity:0.7;">Nenhuma anotação salva ainda. 😴</p>';
+                    return;
+                }
+
+                container.innerHTML = notes.map((note) => `
+                    <div class="note" data-id="${note.id}">
+                        <div class="note-header">
+                            <input type="checkbox" class="checkbox-custom" 
+                                   id="check-${note.id}" 
+                                   onchange="toggleSelectNote(${note.id}, this.checked)" 
+                                   ${selectedNoteIds.includes(note.id) ? 'checked' : ''}>
+                            <h3>${escapeHtml(note.title)}</h3>
+                            <small style="opacity:0.6;">${formatDate(note.createdAt)}</small>
+                        </div>
+                        <div style="margin:8px 0; word-break:break-word;" onclick="event.stopPropagation(); loadNoteForEditing(${note.id})">
+                            ${note.content}
+                        </div>
+                        ${note.image ? `<img class="preview" src="${note.image}" alt="Imagem da nota">` : ''}
+                        ${note.password ? `<p style="font-size:0.8rem; color:#888;">🔒 Protegida por senha</p>` : ''}
+                    </div>
+                `).join('');
+
+                // Adiciona evento de clique na nota inteira (exceto checkbox) para editar
+                document.querySelectorAll('#savedNotes .note').forEach(noteDiv => {
+                    noteDiv.addEventListener('click', function(e) {
+                        // Se o clique foi no checkbox, não carrega
+                        if (e.target.tagName === 'INPUT' && e.target.type === 'checkbox') return;
+                        const id = parseInt(this.getAttribute('data-id'), 10);
+                        loadNoteForEditing(id);
+                    });
+                });
+            }
+
+            // Carrega uma nota no editor para edição
+            window.loadNoteForEditing = function(id) {
+                const note = notes.find(n => n.id === id);
+                if (!note) return;
+
+                editingNoteId = note.id;
+                existingImageData = note.image;
+
+                document.getElementById('title').value = note.title;
+                document.getElementById('textEditor').innerHTML = note.content;
+                document.getElementById('password').value = note.password || '';
+                document.getElementById('imageInput').value = ''; // limpa seleção de arquivo
+
+                // Mostra pré‑visualização da imagem existente
+                if (note.image) {
+                    document.getElementById('existingImage').src = note.image;
+                    document.getElementById('currentImagePreview').classList.remove('hidden');
+                } else {
+                    document.getElementById('currentImagePreview').classList.add('hidden');
+                }
+
+                document.getElementById('saveButton').textContent = '💾 Salvar Alterações';
+                showEditorPanel();
+            };
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function formatDate(isoString) {
+                const date = new Date(isoString);
+                return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+                    ' ' + date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            // ---------- SELEÇÃO DE NOTAS ----------
+            window.toggleSelectNote = function(id, isChecked) {
+                if (isChecked) {
+                    if (!selectedNoteIds.includes(id)) {
+                        selectedNoteIds.push(id);
+                    }
+                } else {
+                    selectedNoteIds = selectedNoteIds.filter(noteId => noteId !== id);
+                }
+            };
+
+            // ---------- EXCLUSÃO ----------
+            window.deleteSelectedNotes = function() {
+                if (selectedNoteIds.length === 0) {
+                    alert('Selecione pelo menos uma nota para excluir.');
+                    return;
+                }
+                if (confirm(`Tem certeza que deseja excluir ${selectedNoteIds.length} nota(s) permanentemente?`)) {
+                    notes = notes.filter(note => !selectedNoteIds.includes(note.id));
+                    localStorage.setItem('notes', JSON.stringify(notes));
+                    selectedNoteIds = [];
+                    if (!document.getElementById('savedPanel').classList.contains('hidden')) {
+                        renderSavedNotes();
+                    }
+                    alert('Notas excluídas com sucesso.');
+                }
+            };
+
+            // ---------- COMPARTILHAMENTO ----------
+            window.shareSelectedNotes = function() {
+                if (selectedNoteIds.length === 0) {
+                    alert('Selecione pelo menos uma nota para compartilhar.');
+                    return;
+                }
+
+                const selectedNotes = notes.filter(note => selectedNoteIds.includes(note.id));
+                let shareText = '';
+                selectedNotes.forEach(note => {
+                    shareText += `📌 ${note.title}\n`;
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = note.content;
+                    shareText += tempDiv.textContent || tempDiv.innerText || '';
+                    shareText += '\n\n';
+                });
+
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Minhas Anotações',
+                        text: shareText.trim()
+                    }).catch(err => {
+                        if (err.name !== 'AbortError') {
+                            alert('Erro ao compartilhar: ' + err);
+                        }
+                    });
+                } else {
+                    navigator.clipboard.writeText(shareText.trim()).then(() => {
+                        alert('Texto copiado para a área de transferência! ✂️');
+                    }).catch(() => {
+                        alert('Compartilhamento não suportado neste navegador. Copie manualmente.');
+                    });
+                }
+            };
+
+            // ---------- DOWNLOAD PDF ----------
+            window.downloadPDF = function() {
+                if (selectedNoteIds.length === 0) {
+                    alert('Selecione pelo menos uma nota para gerar o PDF.');
+                    return;
+                }
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF();
+                    let y = 20;
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const margin = 15;
+                    const maxWidth = pageWidth - margin * 2;
+
+                    pdf.setFontSize(16);
+                    pdf.setTextColor(123, 31, 162);
+                    pdf.text('📝 Minhas Anotações', margin, y);
+                    y += 12;
+
+                    const selectedNotes = notes.filter(note => selectedNoteIds.includes(note.id));
+                    selectedNotes.forEach((note, index) => {
+                        if (y > 260) {
+                            pdf.addPage();
+                            y = 20;
+                        }
+
+                        pdf.setFontSize(13);
+                        pdf.setTextColor(0, 0, 0);
+                        pdf.setFont(undefined, 'bold');
+                        pdf.text(note.title, margin, y);
+                        y += 8;
+
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = note.content;
+                        const plainText = tempDiv.textContent || tempDiv.innerText || '';
+                        pdf.setFontSize(11);
+                        pdf.setFont(undefined, 'normal');
+                        const lines = pdf.splitTextToSize(plainText, maxWidth);
+                        pdf.text(lines, margin, y);
+                        y += lines.length * 6 + 6;
+
+                        if (note.image && y < 240) {
+                            try {
+                                pdf.addImage(note.image, 'JPEG', margin, y, 50, 35);
+                                y += 40;
+                            } catch (e) {
+                                // ignora erro de imagem
+                            }
+                        }
+
+                        if (index < selectedNotes.length - 1) {
+                            pdf.setDrawColor(200);
+                            pdf.line(margin, y, pageWidth - margin, y);
+                            y += 6;
+                        }
+                    });
+
+                    pdf.save('anotacoes.pdf');
+                } catch (error) {
+                    alert('Erro ao gerar PDF: ' + error.message);
+                    console.error(error);
+                }
+            };
+
+            // ---------- INICIALIZAÇÃO ----------
+            showEditorPanel();
+            document.getElementById('title').focus();
+
+            window.addEventListener('beforeunload', () => {
+                localStorage.setItem('notes', JSON.stringify(notes));
+            });
+
+            const editor = document.getElementById('textEditor');
+            editor.addEventListener('focus', function() {
+                if (this.innerHTML.trim() === '' || this.innerHTML === '<br>') {
+                    this.innerHTML = '';
+                }
+            });
+            editor.addEventListener('blur', function() {
+                if (this.innerHTML.trim() === '') {
+                    this.innerHTML = '';
+                }
+            });
+
+            console.log('📝 Aplicativo de Anotações pronto!');
+        })();
+    </script>
+</body>
+</html>
